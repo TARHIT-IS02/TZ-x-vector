@@ -31,7 +31,7 @@ object ToolsModifierStore {
     private const val KEY_HUD_SLOTS_LEGACY_V1 = "main_tools_hud_slots_v1"
     private const val KEY_HUD_SLOTS = "main_tools_hud_slots_v2"
     private const val KEY_PART_A_SCHEMA_REV = "part_a_schema_rev"
-    private const val CURRENT_PART_A_SCHEMA_REV = 27
+    private const val CURRENT_PART_A_SCHEMA_REV = 28
     private const val FORMAT_VERSION = 1
 
     val LOCKED_TEXT_SELECTED_IDS: List<String> = emptyList()
@@ -107,7 +107,12 @@ object ToolsModifierStore {
             ToolEntry("shape_logo_grid", "logo grid"),
             ToolEntry("vector_path", "path"),
             ToolEntry("text_to_shape", "to shape"),
-            ToolEntry("to_image", "to image")
+            ToolEntry("to_image", "to image"),
+            // VectorCraft vector tools
+            ToolEntry("shape_vector_fx", "vector fx"),
+            ToolEntry("shape_vector_studio", "vector studio"),
+            ToolEntry("shape_vector_pro", "vector pro"),
+            ToolEntry("shape_vector_lab", "vector lab")
         )
         ToolArea.IMAGE_EMPTY -> listOf(
             ToolEntry("img_import", "import"),
@@ -187,10 +192,6 @@ object ToolsModifierStore {
             ToolEntry("shape_styles", "styles"),
             ToolEntry("pick_shape", "edit"),
             ToolEntry("shape_edit_points", "edit points"),
-            ToolEntry("shape_vector_fx", "vector fx"),
-            ToolEntry("shape_vector_studio", "vector studio"),
-            ToolEntry("shape_vector_pro", "vector pro"),
-            ToolEntry("shape_vector_lab", "vector lab"),
             ToolEntry("delete", "delete"),
             ToolEntry("copy", "copy"),
             // Layering

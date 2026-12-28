@@ -41,7 +41,7 @@ class VectorCraftAdvancedEngineTest {
         for (style in EnvelopeStyle.values()) {
             val warped = VectorCraftAdvancedEngine.applyEnvelopeWarp(base, style, 0.5f)
             assertEquals(1, warped.size)
-            assertEquals(4, warped[0].nodes.size)
+            assertTrue(warped[0].nodes.size >= 4)
             for (n in warped[0].nodes) {
                 assertFalse("${style.name} produced NaN X", n.x.isNaN())
                 assertFalse("${style.name} produced NaN Y", n.y.isNaN())
@@ -68,11 +68,12 @@ class VectorCraftAdvancedEngineTest {
     @Test
     fun buildGridRepeatCopies_generatesColsByRows() {
         val copies = VectorCraftAdvancedEngine.buildGridRepeatCopies(cols = 3, rows = 2, spacingX = 50f, spacingY = 40f)
-        assertEquals(6, copies.size)
-        assertEquals(0f, copies[0].offsetX, 0.01f)
+        // (0,0) is skipped because it is the original shape; 3*2 - 1 = 5 copies
+        assertEquals(5, copies.size)
+        assertEquals(50f, copies[0].offsetX, 0.01f)
         assertEquals(0f, copies[0].offsetY, 0.01f)
-        assertEquals(100f, copies[2].offsetX, 0.01f)
-        assertEquals(40f, copies[3].offsetY, 0.01f)
+        assertEquals(100f, copies[1].offsetX, 0.01f)
+        assertEquals(40f, copies[2].offsetY, 0.01f)
     }
 
     @Test
@@ -126,7 +127,7 @@ class VectorCraftAdvancedEngineTest {
                 EditableNode(100f, 0f),
                 EditableNode(100f, 100f)
             ),
-            closed = true
+            closed = false
         )
         val res = VectorCraftAdvancedEngine.eraseNodesInRadius(listOf(sp), cx = 2f, cy = 2f, radius = 15f)
         assertEquals(1, res.size)

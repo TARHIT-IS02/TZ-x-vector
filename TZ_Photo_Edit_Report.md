@@ -161,3 +161,13 @@
 - `VectorCraftStudioTool.kt`: `applyEnvelopeWarp`-এ `amount` → `bend` ফিক্স করা হয়েছে।
 - `VectorCraftStudioTool.kt`, `VectorCraftProTools.kt`, `VectorCraftLabTool.kt`: `addTzPhotoEditSlider`-এ সঠিক প্যারামিটার (`parent`, `label`, `min`, `max`, `current`, `formatValue`) বসানো হয়েছে।
 - `ExportBitmapAndSvgDialog.kt`: `pdfExportRow` ব্লকটি `renderOutputForArtboard(...)` ও `safeFilePart(...)` ডিক্লেয়ারেশনের নিচে সরানো হয়েছে যাতে স্কোপ এরর না থাকে।
+
+
+## v48 টেস্ট ফিক্স (GitHub Actions `job-logs (1).txt`: ২৯৯/৩০৪ পাস → বাকি ৫টি ফিক্স)
+- v47-এ `:app:compileDebugKotlin`, `:app:compileDebugJavaWithJavac`, এবং `:app:compileDebugUnitTestKotlin` সম্পূর্ণ পাস করেছে।
+- `VectorCraftAdvancedEngineTest.kt`:
+  - `applyEnvelopeWarp_allStylesTransformWithoutNaN`: সাবডিভিশনের ফলে ৪টির বদলে `>= 4` নোড যাচাই করা হয়েছে।
+  - `buildGridRepeatCopies_generatesColsByRows`: `(0,0)` মূল শেপ স্কিপ করে `3x2 - 1 = 5` কপি যাচাই করা হয়েছে।
+  - `eraseNodesInRadius_removesOnlyNodesInsideRadius`: `closed = false` দিয়ে ২টি নোড অপসারণ ও ২টি বাকি থাকা যাচাই করা হয়েছে।
+- `VectorCraftStudioTool.kt`: `Grid 2x2` ও `Grid 3x3` কলে `skipFirst = false` যোগ করা হয়েছে যাতে সব কপি তৈরি হয়।
+- `ToolsModifierStore.kt` ও `ToolsModifierStoreTest.kt`: `vector fx`, `vector studio`, `vector pro`, `vector lab` `"to image"`-এর পরে সাজানো হয়েছে (schema rev `28`) এবং টেস্টের ক্যানোনিকাল লিস্ট আপডেট করা হয়েছে।

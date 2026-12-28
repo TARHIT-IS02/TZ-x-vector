@@ -188,13 +188,13 @@ internal fun ToolPanelHost.buildVectorCraftStudioToolUi(body: LinearLayout, sel:
             actionRow.addView(
                 createProBoxyCard(R.drawable.ic_grid, "Grid 2x2", false, 76, 64) {
                     val cur = getSelectedLayer() as? ShapeLayer ?: return@createProBoxyCard
-                    spawnRepeatCopies("Grid", VectorCraftAdvancedEngine.buildGridRepeatCopies(2, 2, cur.width * 1.1f, cur.height * 1.1f))
+                    spawnRepeatCopies("Grid", VectorCraftAdvancedEngine.buildGridRepeatCopies(2, 2, cur.width * 1.1f, cur.height * 1.1f), skipFirst = false)
                 }
             )
             actionRow.addView(
                 createProBoxyCard(R.drawable.ic_grid, "Grid 3x3", false, 76, 64) {
                     val cur = getSelectedLayer() as? ShapeLayer ?: return@createProBoxyCard
-                    spawnRepeatCopies("Grid", VectorCraftAdvancedEngine.buildGridRepeatCopies(3, 3, cur.width * 1.1f, cur.height * 1.1f))
+                    spawnRepeatCopies("Grid", VectorCraftAdvancedEngine.buildGridRepeatCopies(3, 3, cur.width * 1.1f, cur.height * 1.1f), skipFirst = false)
                 }
             )
             actionRow.addView(

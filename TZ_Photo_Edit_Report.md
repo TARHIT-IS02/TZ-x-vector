@@ -154,3 +154,10 @@
 
 ### আপডেট করা ফাইল
 - `InteractiveCanvasTools.kt`, `BottomStripController.kt`, `ToolsModifierStore.kt` — `"shape_vector_lab"` রাউটিং ও স্কিমা রিভিশন `27`-এ উন্নীত।
+
+
+## v47 বিল্ড ফিক্স (GitHub Actions `job-logs.txt`-এর সব Kotlin কম্পাইল এরর সমাধান)
+- `VectorCraftDistortAndMeshEngine.kt`, `VectorCraftMathAndMeasureEngine.kt`, `VectorCraftPrecisionToolsEngine.kt`: `EditableNode`-এর অসঙ্গত `inX`/`inY`/`outX`/`outY` বদলে আসল non-null ফিল্ড `ctrlInX`/`ctrlInY`/`ctrlOutX`/`ctrlOutY` ব্যবহার করা হয়েছে।
+- `VectorCraftStudioTool.kt`: `applyEnvelopeWarp`-এ `amount` → `bend` ফিক্স করা হয়েছে।
+- `VectorCraftStudioTool.kt`, `VectorCraftProTools.kt`, `VectorCraftLabTool.kt`: `addTzPhotoEditSlider`-এ সঠিক প্যারামিটার (`parent`, `label`, `min`, `max`, `current`, `formatValue`) বসানো হয়েছে।
+- `ExportBitmapAndSvgDialog.kt`: `pdfExportRow` ব্লকটি `renderOutputForArtboard(...)` ও `safeFilePart(...)` ডিক্লেয়ারেশনের নিচে সরানো হয়েছে যাতে স্কোপ এরর না থাকে।

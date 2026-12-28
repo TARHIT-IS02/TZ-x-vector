@@ -141,10 +141,10 @@ object VectorCraftPrecisionToolsEngine {
                     nd.copy(
                         x = snap(nd.x),
                         y = snap(nd.y),
-                        inX = nd.inX?.let(::snap),
-                        inY = nd.inY?.let(::snap),
-                        outX = nd.outX?.let(::snap),
-                        outY = nd.outY?.let(::snap)
+                        ctrlInX = snap(nd.ctrlInX),
+                        ctrlInY = snap(nd.ctrlInY),
+                        ctrlOutX = snap(nd.ctrlOutX),
+                        ctrlOutY = snap(nd.ctrlOutY)
                     )
                 }
             )

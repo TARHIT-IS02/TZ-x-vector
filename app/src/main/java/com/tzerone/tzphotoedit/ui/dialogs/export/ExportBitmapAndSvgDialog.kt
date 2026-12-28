@@ -442,74 +442,6 @@ internal fun ExportAndSizeDialogs.showExportDialogImpl(
     dimsRow.addView(colH)
     root.addView(dimsRow)
 
-    val pdfExportRow = LinearLayout(context).apply {
-        orientation = LinearLayout.HORIZONTAL
-        gravity = Gravity.CENTER_VERTICAL
-        setPadding(0, DialogUiHelpers.dp(context, 12), 0, DialogUiHelpers.dp(context, 2))
-        val btnPdf = TextView(context).apply {
-            text = "EXPORT AS PDF (PRINT-READY)"
-            textSize = 12f
-            typeface = Typeface.DEFAULT_BOLD
-            gravity = Gravity.CENTER
-            minHeight = DialogUiHelpers.dp(context, 48)
-            setTextColor(ThemeManager.accentPrimary(dark))
-            background = GradientDrawable().apply {
-                cornerRadius = DialogUiHelpers.dp(context, 10).toFloat()
-                setColor(ThemeManager.cardBg(dark))
-                setStroke(DialogUiHelpers.dp(context, 1), ThemeManager.accentPrimary(dark))
-            }
-            layoutParams = LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT,
-                LinearLayout.LayoutParams.WRAP_CONTENT
-            )
-            setOnClickListener {
-                val maxCap = AdvanceImageResampler.MAX_DIM.coerceAtMost(4096)
-                val w = etW.text.toString().toIntOrNull()?.coerceIn(64, maxCap) ?: activeAb.width.coerceIn(64, maxCap)
-                val h = etH.text.toString().toIntOrNull()?.coerceIn(64, maxCap) ?: activeAb.height.coerceIn(64, maxCap)
-                val appCtx = context.applicationContext
-                Toast.makeText(context, "Generating PDF…", Toast.LENGTH_SHORT).show()
-                RenderCacheManager.renderExecutor.execute {
-                    try {
-                        val stamp = SimpleDateFormat("yyyyMMdd_HHmmss", Locale.US).format(Date())
-                        val outDir = File(appCtx.getExternalFilesDir(null) ?: appCtx.filesDir, "exports")
-                        val outFile = File(outDir, "TZ_${stamp}_${safeFilePart(activeAb.name, "Artboard")}.pdf")
-                        val bmp = renderOutputForArtboard(activeAb, false, w, h)
-                        val res = PdfArtboardExporter.exportBitmapToPdf(bmp, outFile, w)
-                        if (!bmp.isRecycled) bmp.recycle()
-                        mainHandler.post {
-                            if (res.success && res.file != null) {
-                                Toast.makeText(appCtx, "PDF saved: ${res.file.name}", Toast.LENGTH_LONG).show()
-                                runCatching {
-                                    val uri = FileProvider.getUriForFile(appCtx, "${appCtx.packageName}.fileprovider", res.file)
-                                    val share = Intent(Intent.ACTION_SEND).apply {
-                                        type = "application/pdf"
-                                        putExtra(Intent.EXTRA_STREAM, uri)
-                                        addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-                                    }
-                                    if (isUiAlive(context)) {
-                                        context.startActivity(Intent.createChooser(share, "Share PDF"))
-                                    }
-                                }
-                            } else {
-                                Toast.makeText(appCtx, res.errorMessage ?: "PDF export failed", Toast.LENGTH_SHORT).show()
-                            }
-                        }
-                    } catch (_: OutOfMemoryError) {
-                        TzPhotoEditRenderer.trimMemoryCritical()
-                        mainHandler.post {
-                            Toast.makeText(appCtx, "Image too large for PDF memory", Toast.LENGTH_SHORT).show()
-                        }
-                    } catch (t: Throwable) {
-                        mainHandler.post {
-                            Toast.makeText(appCtx, t.message ?: "PDF export failed", Toast.LENGTH_SHORT).show()
-                        }
-                    }
-                }
-            }
-        }
-        addView(btnPdf)
-    }
-    root.addView(pdfExportRow)
 
     fun scaledDimsForArtboard(ab: ArtboardState, requestedActiveW: Int, requestedActiveH: Int): Pair<Int, Int> {
         return if (ab.id == activeAb.id) {
@@ -579,6 +511,75 @@ internal fun ExportAndSizeDialogs.showExportDialogImpl(
     fun safeFilePart(raw: String, fallback: String): String {
         return raw.replace(Regex("[^a-zA-Z0-9._-]"), "_").trim('_').ifBlank { fallback }
     }
+
+    val pdfExportRow = LinearLayout(context).apply {
+        orientation = LinearLayout.HORIZONTAL
+        gravity = Gravity.CENTER_VERTICAL
+        setPadding(0, DialogUiHelpers.dp(context, 12), 0, DialogUiHelpers.dp(context, 2))
+        val btnPdf = TextView(context).apply {
+            text = "EXPORT AS PDF (PRINT-READY)"
+            textSize = 12f
+            typeface = Typeface.DEFAULT_BOLD
+            gravity = Gravity.CENTER
+            minHeight = DialogUiHelpers.dp(context, 48)
+            setTextColor(ThemeManager.accentPrimary(dark))
+            background = GradientDrawable().apply {
+                cornerRadius = DialogUiHelpers.dp(context, 10).toFloat()
+                setColor(ThemeManager.cardBg(dark))
+                setStroke(DialogUiHelpers.dp(context, 1), ThemeManager.accentPrimary(dark))
+            }
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            )
+            setOnClickListener {
+                val maxCap = AdvanceImageResampler.MAX_DIM.coerceAtMost(4096)
+                val w = etW.text.toString().toIntOrNull()?.coerceIn(64, maxCap) ?: activeAb.width.coerceIn(64, maxCap)
+                val h = etH.text.toString().toIntOrNull()?.coerceIn(64, maxCap) ?: activeAb.height.coerceIn(64, maxCap)
+                val appCtx = context.applicationContext
+                Toast.makeText(context, "Generating PDF…", Toast.LENGTH_SHORT).show()
+                RenderCacheManager.renderExecutor.execute {
+                    try {
+                        val stamp = SimpleDateFormat("yyyyMMdd_HHmmss", Locale.US).format(Date())
+                        val outDir = File(appCtx.getExternalFilesDir(null) ?: appCtx.filesDir, "exports")
+                        val outFile = File(outDir, "TZ_${stamp}_${safeFilePart(activeAb.name, "Artboard")}.pdf")
+                        val bmp = renderOutputForArtboard(activeAb, false, w, h)
+                        val res = PdfArtboardExporter.exportBitmapToPdf(bmp, outFile, w)
+                        if (!bmp.isRecycled) bmp.recycle()
+                        mainHandler.post {
+                            if (res.success && res.file != null) {
+                                Toast.makeText(appCtx, "PDF saved: ${res.file.name}", Toast.LENGTH_LONG).show()
+                                runCatching {
+                                    val uri = FileProvider.getUriForFile(appCtx, "${appCtx.packageName}.fileprovider", res.file)
+                                    val share = Intent(Intent.ACTION_SEND).apply {
+                                        type = "application/pdf"
+                                        putExtra(Intent.EXTRA_STREAM, uri)
+                                        addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                                    }
+                                    if (isUiAlive(context)) {
+                                        context.startActivity(Intent.createChooser(share, "Share PDF"))
+                                    }
+                                }
+                            } else {
+                                Toast.makeText(appCtx, res.errorMessage ?: "PDF export failed", Toast.LENGTH_SHORT).show()
+                            }
+                        }
+                    } catch (_: OutOfMemoryError) {
+                        TzPhotoEditRenderer.trimMemoryCritical()
+                        mainHandler.post {
+                            Toast.makeText(appCtx, "Image too large for PDF memory", Toast.LENGTH_SHORT).show()
+                        }
+                    } catch (t: Throwable) {
+                        mainHandler.post {
+                            Toast.makeText(appCtx, t.message ?: "PDF export failed", Toast.LENGTH_SHORT).show()
+                        }
+                    }
+                }
+            }
+        }
+        addView(btnPdf)
+    }
+    root.addView(pdfExportRow)
 
     fun openExportDefaultsPopup() {
         val cur = AppSettingsStore.get(context)

@@ -194,7 +194,7 @@ object VectorCraftMathAndMeasureEngine {
         val amt = abs(t)
         val nx = cur.x + (tgt.x - cur.x) * amt
         val ny = cur.y + (tgt.y - cur.y) * amt
-        val moved = cur.copy(x = nx, y = ny, inX = null, inY = null, outX = null, outY = null)
+        val moved = cur.copy(x = nx, y = ny, ctrlInX = nx, ctrlInY = ny, ctrlOutX = nx, ctrlOutY = ny)
         val nextNodes = sp.nodes.mapIndexed { idx, nd -> if (idx == nodeIndex) moved else nd }
         return subpaths.mapIndexed { idx, s -> if (idx == subpathIndex) s.copy(nodes = nextNodes) else s }
     }

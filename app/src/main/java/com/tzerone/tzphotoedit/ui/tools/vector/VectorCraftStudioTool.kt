@@ -66,7 +66,7 @@ internal fun ToolPanelHost.buildVectorCraftStudioToolUi(body: LinearLayout, sel:
         val warped = VectorCraftAdvancedEngine.applyEnvelopeWarp(
             subpaths = baseSubpaths,
             style = activeEnvelope,
-            amount = amount
+            bend = amount
         )
         val fillEo = cur.customVectorPath?.fillEvenOdd ?: false
         val cvp = VectorPathNodeEditor.subpathsToSerializedPath(warped, fillEo)
@@ -321,12 +321,12 @@ internal fun ToolPanelHost.buildVectorCraftStudioToolUi(body: LinearLayout, sel:
 
         // Envelope bend slider (-100% .. +100%)
         addTzPhotoEditSlider(
-            container = left,
-            title = "Envelope Bend (${activeEnvelope.label})",
+            parent = left,
+            label = "Envelope Bend (${activeEnvelope.label})",
             min = -100,
             max = 100,
-            initial = bendPct,
-            unit = "%"
+            current = bendPct,
+            formatValue = { "${it}%" }
         ) { v ->
             bendPct = v
             applyCurrentEnvelope()

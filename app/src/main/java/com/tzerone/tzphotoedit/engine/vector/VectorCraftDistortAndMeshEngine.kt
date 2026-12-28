@@ -83,9 +83,9 @@ object VectorCraftDistortAndMeshEngine {
             sp.copy(
                 nodes = sp.nodes.map { nd ->
                     val (nx, ny) = warpPt(nd.x, nd.y)
-                    val ni = if (nd.inX != null && nd.inY != null) warpPt(nd.inX, nd.inY) else null
-                    val no = if (nd.outX != null && nd.outY != null) warpPt(nd.outX, nd.outY) else null
-                    nd.copy(x = nx, y = ny, inX = ni?.first, inY = ni?.second, outX = no?.first, outY = no?.second)
+                    val ni = warpPt(nd.ctrlInX, nd.ctrlInY)
+                    val no = warpPt(nd.ctrlOutX, nd.ctrlOutY)
+                    nd.copy(x = nx, y = ny, ctrlInX = ni.first, ctrlInY = ni.second, ctrlOutX = no.first, ctrlOutY = no.second)
                 }
             )
         }
@@ -116,7 +116,7 @@ object VectorCraftDistortAndMeshEngine {
             sp.copy(
                 nodes = sp.nodes.map { nd ->
                     val (nx, ny) = deform(nd.x, nd.y)
-                    nd.copy(x = nx, y = ny, inX = null, inY = null, outX = null, outY = null)
+                    nd.copy(x = nx, y = ny, ctrlInX = nx, ctrlInY = ny, ctrlOutX = nx, ctrlOutY = ny)
                 }
             )
         }

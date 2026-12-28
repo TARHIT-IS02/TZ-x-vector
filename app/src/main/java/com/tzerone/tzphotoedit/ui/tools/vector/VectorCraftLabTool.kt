@@ -167,12 +167,12 @@ internal fun ToolPanelHost.buildVectorCraftLabToolUi(body: LinearLayout, sel: Ca
         left.addView(actionHs)
 
         addTzPhotoEditSlider(
-            container = left,
-            title = "Calligraphic Nib Diameter",
+            parent = left,
+            label = "Calligraphic Nib Diameter",
             min = 4,
             max = 80,
-            initial = nibDiameter,
-            unit = "px"
+            current = nibDiameter,
+            formatValue = { "${it}px" }
         ) { v ->
             nibDiameter = v
         }

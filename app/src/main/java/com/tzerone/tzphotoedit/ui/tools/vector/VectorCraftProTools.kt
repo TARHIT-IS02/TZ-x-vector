@@ -341,12 +341,12 @@ internal fun ToolPanelHost.buildVectorCraftProToolUi(body: LinearLayout, sel: Ca
         left.addView(actionHs)
 
         addTzPhotoEditSlider(
-            container = left,
-            title = "Perspective Tilt (${activeTilt.label})",
+            parent = left,
+            label = "Perspective Tilt (${activeTilt.label})",
             min = -80,
             max = 80,
-            initial = tiltStrength,
-            unit = "%"
+            current = tiltStrength,
+            formatValue = { "${it}%" }
         ) { v ->
             tiltStrength = v
             applyPerspective()

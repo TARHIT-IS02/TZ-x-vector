@@ -107,12 +107,7 @@ object ToolsModifierStore {
             ToolEntry("shape_logo_grid", "logo grid"),
             ToolEntry("vector_path", "path"),
             ToolEntry("text_to_shape", "to shape"),
-            ToolEntry("to_image", "to image"),
-            // VectorCraft vector tools
-            ToolEntry("shape_vector_fx", "vector fx"),
-            ToolEntry("shape_vector_studio", "vector studio"),
-            ToolEntry("shape_vector_pro", "vector pro"),
-            ToolEntry("shape_vector_lab", "vector lab")
+            ToolEntry("to_image", "to image")
         )
         ToolArea.IMAGE_EMPTY -> listOf(
             ToolEntry("img_import", "import"),
@@ -238,7 +233,12 @@ object ToolsModifierStore {
             ToolEntry("3d_rotate", "3d rotate"),
             ToolEntry("img_3d", "3d shape"),
             ToolEntry("img_3d_shadow", "3d shadow"),
-            ToolEntry("to_image", "to image")
+            ToolEntry("to_image", "to image"),
+            // VectorCraft vector tools
+            ToolEntry("shape_vector_fx", "vector fx"),
+            ToolEntry("shape_vector_studio", "vector studio"),
+            ToolEntry("shape_vector_pro", "vector pro"),
+            ToolEntry("shape_vector_lab", "vector lab")
         )
         ToolArea.BACKGROUND -> listOf(
             // Core canvas actions

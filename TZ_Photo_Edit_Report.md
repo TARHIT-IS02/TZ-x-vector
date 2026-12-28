@@ -171,3 +171,12 @@
   - `eraseNodesInRadius_removesOnlyNodesInsideRadius`: `closed = false` দিয়ে ২টি নোড অপসারণ ও ২টি বাকি থাকা যাচাই করা হয়েছে।
 - `VectorCraftStudioTool.kt`: `Grid 2x2` ও `Grid 3x3` কলে `skipFirst = false` যোগ করা হয়েছে যাতে সব কপি তৈরি হয়।
 - `ToolsModifierStore.kt` ও `ToolsModifierStoreTest.kt`: `vector fx`, `vector studio`, `vector pro`, `vector lab` `"to image"`-এর পরে সাজানো হয়েছে (schema rev `28`) এবং টেস্টের ক্যানোনিকাল লিস্ট আপডেট করা হয়েছে।
+
+
+## v49 — CI Log #3 Unit Test Fix (`ToolsModifierStoreTest`)
+- Fixed the single remaining unit test failure from `TZ-x-vector-raw-log-#3.txt` (`304 tests completed, 1 failed`):
+  - `ToolsModifierStoreTest > partA_exactCanonicalToolOrders_matchSpecification` failed at `ToolsModifierStoreTest.kt:18` (`ToolArea.TEXT_SELECTED`).
+  - Root cause: in v48, `shape_vector_fx`, `shape_vector_studio`, `shape_vector_pro`, and `shape_vector_lab` were inadvertently inserted after `ToolEntry("to_image", "to image")` in `ToolArea.TEXT_SELECTED` instead of `ToolArea.SHAPES_SELECTED`.
+  - Fix: moved those 4 `ToolEntry` items out of `ToolArea.TEXT_SELECTED` and placed them immediately after `ToolEntry("to_image", "to image")` in `ToolArea.SHAPES_SELECTED` in `ToolsModifierStore.kt`.
+  - Verified programmatically that all 8 canonical `ToolArea` lists (`TEXT_EMPTY`, `TEXT_SELECTED`, `IMAGE_EMPTY`, `IMAGE_SELECTED`, `SHAPES_EMPTY`, `SHAPES_SELECTED`, `BACKGROUND`, `EFFECTS`) match `ToolsModifierStoreTest.kt` verbatim.
+- `REPORT.md` and `UPDATE_REPORT.md` were left untouched.

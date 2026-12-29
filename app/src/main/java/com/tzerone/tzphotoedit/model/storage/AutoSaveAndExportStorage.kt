@@ -19,6 +19,7 @@ import java.util.Locale
 import java.util.zip.ZipEntry
 import java.util.zip.ZipFile
 import java.util.zip.ZipOutputStream
+import com.tzerone.tzphotoedit.expiry.ExpiryManager
 import com.tzerone.tzphotoedit.model.AppStorageManager.AUTO_SAVE_CYCLE_MS
 import com.tzerone.tzphotoedit.model.AppStorageManager.AUTO_SAVE_TIER_LABELS
 import com.tzerone.tzphotoedit.model.AppStorageManager.AUTO_SAVE_TIER_MS
@@ -543,6 +544,7 @@ internal fun AppStorageManager.saveExportedBitmapImpl(
         fileNameBase: String? = null,
         formatCode: String? = null
     ): Pair<Boolean, String> {
+    if (!ExpiryManager.guardWithNotice(context)) return false to "App has expired. Please update to continue."
     ensureAllFolders(context)
     val resolvedCode = (formatCode?.lowercase(Locale.US) ?: if (isPng) "png" else "jpg")
     val ext = when (resolvedCode) {
@@ -628,6 +630,7 @@ internal fun AppStorageManager.saveExportedSvgImpl(
         svgContent: String,
         fileNameBase: String? = null
     ): Pair<Boolean, String> {
+    if (!ExpiryManager.guardWithNotice(context)) return false to "App has expired. Please update to continue."
     ensureAllFolders(context)
     val stamp = SimpleDateFormat("yyyyMMdd_HHmmss", Locale.US).format(Date())
     val base = fileNameBase?.let { sanitizeFileName(it, "TZ_$stamp") } ?: "TZ_$stamp"
@@ -665,6 +668,7 @@ internal fun AppStorageManager.saveExportedZipImpl(
         zipFileNameBase: String,
         entries: List<Pair<String, ByteArray>>
     ): Pair<Boolean, String> {
+    if (!ExpiryManager.guardWithNotice(context)) return false to "App has expired. Please update to continue."
     ensureAllFolders(context)
     if (entries.isEmpty()) return false to "Nothing to archive"
     val stamp = SimpleDateFormat("yyyyMMdd_HHmmss", Locale.US).format(Date())
@@ -718,6 +722,7 @@ internal fun AppStorageManager.saveExportedDocumentImpl(
     mimeType: String,
     fileNameBase: String? = null
 ): Pair<Boolean, String> {
+    if (!ExpiryManager.guardWithNotice(context)) return false to "App has expired. Please update to continue."
     ensureAllFolders(context)
     val ext = extension.trimStart('.').lowercase(Locale.ROOT).ifBlank { "bin" }
     val stamp = SimpleDateFormat("yyyyMMdd_HHmmss", Locale.US).format(Date())

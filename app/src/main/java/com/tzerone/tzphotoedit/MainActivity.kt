@@ -28,6 +28,7 @@ import com.tzerone.tzphotoedit.databinding.ActivityMainBinding
 import com.tzerone.tzphotoedit.engine.TzPhotoEditRenderer
 import com.tzerone.tzphotoedit.engine.RenderCacheManager
 import com.tzerone.tzphotoedit.engine.SvgVectorCodec
+import com.tzerone.tzphotoedit.expiry.ExpiryManager
 import com.tzerone.tzphotoedit.model.AppSettingsData
 import com.tzerone.tzphotoedit.model.AppSettingsStore
 import com.tzerone.tzphotoedit.model.AppStorageManager
@@ -669,7 +670,7 @@ class MainActivity : AppCompatActivity() {
                 }
             }
         }
-        if (launchHasShare) {
+        if (launchHasShare && ExpiryManager.guard(this)) {
             handleIncomingShareIntent(intent)
         }
 
@@ -944,6 +945,7 @@ class MainActivity : AppCompatActivity() {
         super.onNewIntent(intent)
         setIntent(intent)
         if (isIncomingShareIntent(intent)) {
+            if (!ExpiryManager.guard(this)) return
             handleIncomingShareIntent(intent)
         }
     }

@@ -53,12 +53,7 @@ object ImageTraceEngine {
         TWELVE_COLOR("12-Color", TraceMode.COLOR, 12, 128, 74, 44, 6, 1080, false),
         THREE_COLOR("3-Color", TraceMode.COLOR, 3, 128, 76, 52, 6, 1080, false),
         BW_LOGO("B&W Logo", TraceMode.BW, 2, 138, 80, 56, 5, 1080, true),
-        SILHOUETTE("Silhouette", TraceMode.BW, 2, 160, 76, 50, 6, 1080, true),
-        LOW_FIDELITY("Low Fidelity", TraceMode.COLOR, 8, 128, 60, 60, 8, 900, false),
-        GRAYSCALE("Grayscale", TraceMode.COLOR, 6, 128, 72, 54, 6, 1000, false),
-        LIMITED_COLOR("Limited Color", TraceMode.COLOR, 4, 128, 70, 58, 7, 1000, false),
-        SKETCH("Sketch", TraceMode.BW, 2, 118, 84, 48, 4, 1080, true),
-        LINE_ART("Line Art", TraceMode.BW, 2, 148, 88, 42, 3, 1080, true)
+        SILHOUETTE("Silhouette", TraceMode.BW, 2, 160, 76, 50, 6, 1080, true)
     }
 
     data class TraceOptions(

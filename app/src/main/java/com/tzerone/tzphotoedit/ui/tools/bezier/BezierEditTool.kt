@@ -218,7 +218,6 @@ internal fun ToolPanelHost.buildShapeEditPointsToolUi(body: LinearLayout, sel: C
         var cornerRoundBaseSpIdx: Int = -1
         var cornerRoundBaseNodeIdx: Int = -1
         var cornerRoundSliderVal = 0
-        var cornerRoundAllMode = false
         canvasStage.onShapeNodeSelectionChanged = { _, _ ->
             left.post {
                 if (left.isAttachedToWindow) {
@@ -354,242 +353,19 @@ internal fun ToolPanelHost.buildShapeEditPointsToolUi(body: LinearLayout, sel: C
                         }
                     }
                 )
-                val hasFill = cur.hasVisibleFill() && cur.fillOpacity > 0
                 modeRow.addView(
                     createProBoxyCard(
                         iconRes = R.drawable.ic_color_fill,
-                        label = if (hasFill) "Fill On" else "Fill Off",
-                        active = hasFill,
+                        label = if (cur.fillOpacity > 0) "Fill On" else "Fill Off",
+                        active = cur.fillOpacity > 0,
                         widthDp = 72,
                         heightDp = 68
                     ) {
-                        if (hasFill) {
-                            updateSelectedLayerLive(cur.copy(fillType = FillType.NONE, colorEnabled = false))
-                        } else {
-                            updateSelectedLayerLive(
-                                cur.copy(
-                                    fillType = if (cur.fillType == FillType.GRADIENT) FillType.GRADIENT else FillType.COLOR,
-                                    colorEnabled = true,
-                                    fillOpacity = if (cur.fillOpacity <= 0) 100 else cur.fillOpacity
-                                )
-                            )
-                        }
+                        val nextOp = if (cur.fillOpacity > 0) 0 else 100
+                        updateSelectedLayerLive(cur.copy(fillOpacity = nextOp))
                         rebuildShapeNodePills()
                     }
                 )
-                // VectorCraft Point Edit Actions: Break Handles, Reverse, Scissors, Join, Average, Simplify, Outline Stroke, Subpath Cycle, All Corners
-                modeRow.addView(
-                    createProBoxyCard(
-                        iconRes = R.drawable.ic_link_off,
-                        label = "Break Hdl",
-                        active = false,
-                        widthDp = 82,
-                        heightDp = 68
-                    ) {
-                        if (activeSp != null && nodeIdx in activeSp.nodes.indices) {
-                            try {
-                                val nextSps = com.tzerone.tzphotoedit.engine.VectorCraftPathEngine.breakAnchorHandles(subpaths, spIdx, nodeIdx)
-                                val updated = com.tzerone.tzphotoedit.engine.VectorPathNodeEditor.applySubpathsAndRecomputeBounds(cur, nextSps)
-                                cornerRoundBaseSps = null
-                                updateSelectedLayerLive(updated)
-                            } catch (t: Throwable) {
-                                Toast.makeText(context, t.message ?: "Break handle failed", Toast.LENGTH_SHORT).show()
-                            }
-                            canvasStage.invalidate()
-                            rebuildShapeNodePills()
-                        } else {
-                            Toast.makeText(context, "Tap an anchor point first", Toast.LENGTH_SHORT).show()
-                        }
-                    }
-                )
-                modeRow.addView(
-                    createProBoxyCard(
-                        iconRes = R.drawable.ic_cut_scissors,
-                        label = "Scissors",
-                        active = false,
-                        widthDp = 78,
-                        heightDp = 68
-                    ) {
-                        if (activeSp != null && nodeIdx in activeSp.nodes.indices) {
-                            try {
-                                val nextSps = com.tzerone.tzphotoedit.engine.VectorCraftPathEngine.splitSubpathAtNode(subpaths, spIdx, nodeIdx)
-                                val updated = com.tzerone.tzphotoedit.engine.VectorPathNodeEditor.applySubpathsAndRecomputeBounds(cur, nextSps)
-                                cornerRoundBaseSps = null
-                                updateSelectedLayerLive(updated)
-                                Toast.makeText(context, "Path split at anchor", Toast.LENGTH_SHORT).show()
-                            } catch (t: Throwable) {
-                                Toast.makeText(context, t.message ?: "Scissors split failed", Toast.LENGTH_SHORT).show()
-                            }
-                            canvasStage.invalidate()
-                            rebuildShapeNodePills()
-                        } else {
-                            Toast.makeText(context, "Tap an anchor point to split", Toast.LENGTH_SHORT).show()
-                        }
-                    }
-                )
-                modeRow.addView(
-                    createProBoxyCard(
-                        iconRes = R.drawable.ic_link,
-                        label = "Join Ends",
-                        active = false,
-                        widthDp = 82,
-                        heightDp = 68
-                    ) {
-                        try {
-                            val nextSps = com.tzerone.tzphotoedit.engine.VectorCraftPathEngine.joinOpenEndpoints(subpaths)
-                            val updated = com.tzerone.tzphotoedit.engine.VectorPathNodeEditor.applySubpathsAndRecomputeBounds(cur, nextSps)
-                            cornerRoundBaseSps = null
-                            updateSelectedLayerLive(updated)
-                            Toast.makeText(context, "Open endpoints joined", Toast.LENGTH_SHORT).show()
-                        } catch (t: Throwable) {
-                            Toast.makeText(context, t.message ?: "Join failed", Toast.LENGTH_SHORT).show()
-                        }
-                        canvasStage.invalidate()
-                        rebuildShapeNodePills()
-                    }
-                )
-                modeRow.addView(
-                    createProBoxyCard(
-                        iconRes = R.drawable.ic_align_center_v,
-                        label = "Average",
-                        active = false,
-                        widthDp = 76,
-                        heightDp = 68
-                    ) {
-                        if (activeSp != null && activeSp.nodes.size >= 2) {
-                            try {
-                                val nextSps = com.tzerone.tzphotoedit.engine.VectorCraftPathEngine.averageNodes(
-                                    subpaths,
-                                    spIdx,
-                                    com.tzerone.tzphotoedit.engine.VectorCraftPathEngine.AverageAxis.HORIZONTAL
-                                )
-                                val updated = com.tzerone.tzphotoedit.engine.VectorPathNodeEditor.applySubpathsAndRecomputeBounds(cur, nextSps)
-                                cornerRoundBaseSps = null
-                                updateSelectedLayerLive(updated)
-                            } catch (t: Throwable) {
-                                Toast.makeText(context, t.message ?: "Average failed", Toast.LENGTH_SHORT).show()
-                            }
-                            canvasStage.invalidate()
-                            rebuildShapeNodePills()
-                        }
-                    }
-                )
-                modeRow.addView(
-                    createProBoxyCard(
-                        iconRes = R.drawable.ic_flip_h,
-                        label = "Reverse",
-                        active = false,
-                        widthDp = 76,
-                        heightDp = 68
-                    ) {
-                        if (activeSp != null) {
-                            try {
-                                val nextSps = com.tzerone.tzphotoedit.engine.VectorCraftPathEngine.reverseSubpath(subpaths, spIdx)
-                                val updated = com.tzerone.tzphotoedit.engine.VectorPathNodeEditor.applySubpathsAndRecomputeBounds(cur, nextSps)
-                                cornerRoundBaseSps = null
-                                updateSelectedLayerLive(updated)
-                                Toast.makeText(context, "Path direction reversed", Toast.LENGTH_SHORT).show()
-                            } catch (t: Throwable) {
-                                Toast.makeText(context, t.message ?: "Reverse failed", Toast.LENGTH_SHORT).show()
-                            }
-                            canvasStage.invalidate()
-                            rebuildShapeNodePills()
-                        }
-                    }
-                )
-                modeRow.addView(
-                    createProBoxyCard(
-                        iconRes = R.drawable.ic_curve,
-                        label = "Simplify",
-                        active = false,
-                        widthDp = 78,
-                        heightDp = 68
-                    ) {
-                        if (activeSp != null && activeSp.nodes.size > 3) {
-                            try {
-                                val tol = maxOf(2f, maxOf(cur.width, cur.height) * 0.015f)
-                                val before = activeSp.nodes.size
-                                val nextSps = com.tzerone.tzphotoedit.engine.VectorCraftPathEngine.simplifySubpath(subpaths, spIdx, tol)
-                                val after = nextSps.getOrNull(spIdx)?.nodes?.size ?: before
-                                val updated = com.tzerone.tzphotoedit.engine.VectorPathNodeEditor.applySubpathsAndRecomputeBounds(cur, nextSps)
-                                cornerRoundBaseSps = null
-                                canvasStage.activeVertexIndex = -1
-                                updateSelectedLayerLive(updated)
-                                Toast.makeText(context, "Simplified: $before -> $after pts", Toast.LENGTH_SHORT).show()
-                            } catch (t: Throwable) {
-                                Toast.makeText(context, t.message ?: "Simplify failed", Toast.LENGTH_SHORT).show()
-                            }
-                            canvasStage.invalidate()
-                            rebuildShapeNodePills()
-                        } else {
-                            Toast.makeText(context, "Already minimal anchors", Toast.LENGTH_SHORT).show()
-                        }
-                    }
-                )
-                modeRow.addView(
-                    createProBoxyCard(
-                        iconRes = R.drawable.ic_stroke,
-                        label = "Outline Strk",
-                        active = false,
-                        widthDp = 88,
-                        heightDp = 68
-                    ) {
-                        try {
-                            val sw = if (cur.stroke.enabled && cur.stroke.width > 0f) cur.stroke.width else 6f
-                            val nextSps = com.tzerone.tzphotoedit.engine.VectorCraftPathEngine.outlineStrokeToSubpaths(subpaths, sw)
-                            val updated = com.tzerone.tzphotoedit.engine.VectorPathNodeEditor.applySubpathsAndRecomputeBounds(
-                                cur.copy(
-                                    colorEnabled = true,
-                                    fillType = FillType.COLOR,
-                                    color = cur.stroke.color,
-                                    fillOpacity = 100,
-                                    stroke = cur.stroke.copy(enabled = false)
-                                ),
-                                nextSps,
-                                fillEvenOdd = true
-                            )
-                            cornerRoundBaseSps = null
-                            canvasStage.activeVertexIndex = -1
-                            updateSelectedLayerLive(updated)
-                            Toast.makeText(context, "Stroke converted to filled path", Toast.LENGTH_SHORT).show()
-                        } catch (t: Throwable) {
-                            Toast.makeText(context, t.message ?: "Outline stroke failed", Toast.LENGTH_SHORT).show()
-                        }
-                        canvasStage.invalidate()
-                        rebuildShapeNodePills()
-                    }
-                )
-                modeRow.addView(
-                    createProBoxyCard(
-                        iconRes = R.drawable.ic_radius,
-                        label = if (cornerRoundAllMode) "All Corners" else "1 Corner",
-                        active = cornerRoundAllMode,
-                        widthDp = 84,
-                        heightDp = 68
-                    ) {
-                        cornerRoundAllMode = !cornerRoundAllMode
-                        cornerRoundBaseSps = null
-                        cornerRoundSliderVal = 0
-                        rebuildShapeNodePills()
-                    }
-                )
-                if (subpaths.size > 1) {
-                    modeRow.addView(
-                        createProBoxyCard(
-                            iconRes = R.drawable.ic_hdr_layers,
-                            label = "Part ${spIdx + 1}/${subpaths.size}",
-                            active = true,
-                            widthDp = 82,
-                            heightDp = 68
-                        ) {
-                            canvasStage.activeShapeSubpathIdx = (spIdx + 1) % subpaths.size
-                            canvasStage.activeVertexIndex = -1
-                            cornerRoundBaseSps = null
-                            canvasStage.invalidate()
-                            rebuildShapeNodePills()
-                        }
-                    )
-                }
                 modeRow.addView(
                     createProBoxyCard(
                         iconRes = R.drawable.ic_boolean_exclude,
@@ -626,20 +402,20 @@ internal fun ToolPanelHost.buildShapeEditPointsToolUi(body: LinearLayout, sel: C
             val cur = getSelectedLayer() as? ShapeLayer ?: return@addTzPhotoEditSlider
             val selSpIdx = canvasStage.activeShapeSubpathIdx
             val selNodeIdx = canvasStage.activeVertexIndex
-            if (!cornerRoundAllMode && selNodeIdx < 0) return@addTzPhotoEditSlider
+            if (selNodeIdx < 0) return@addTzPhotoEditSlider
             try {
-                if (cornerRoundBaseSps == null || (!cornerRoundAllMode && (cornerRoundBaseSpIdx != selSpIdx || cornerRoundBaseNodeIdx != selNodeIdx))) {
+                if (cornerRoundBaseSps == null || cornerRoundBaseSpIdx != selSpIdx || cornerRoundBaseNodeIdx != selNodeIdx) {
                     val extracted = com.tzerone.tzphotoedit.engine.VectorPathNodeEditor.extractSubpaths(cur)
-                    if (!cornerRoundAllMode && (selSpIdx !in extracted.indices || selNodeIdx !in extracted[selSpIdx].nodes.indices)) return@addTzPhotoEditSlider
+                    if (selSpIdx !in extracted.indices || selNodeIdx !in extracted[selSpIdx].nodes.indices) return@addTzPhotoEditSlider
                     cornerRoundBaseSps = extracted
                     cornerRoundBaseSpIdx = selSpIdx
                     cornerRoundBaseNodeIdx = selNodeIdx
                 }
                 val baseSps = cornerRoundBaseSps ?: return@addTzPhotoEditSlider
-                val nextSps = when {
-                    v <= 0 -> baseSps
-                    cornerRoundAllMode -> com.tzerone.tzphotoedit.engine.VectorCraftPathEngine.roundAllCorners(baseSps, v / 100f)
-                    else -> com.tzerone.tzphotoedit.engine.VectorPathNodeEditor.roundNodeCorner(
+                val nextSps = if (v <= 0) {
+                    baseSps
+                } else {
+                    com.tzerone.tzphotoedit.engine.VectorPathNodeEditor.roundNodeCorner(
                         baseSps,
                         cornerRoundBaseSpIdx,
                         cornerRoundBaseNodeIdx,

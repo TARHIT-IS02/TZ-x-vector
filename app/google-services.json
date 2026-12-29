@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "847623067948",
+    "project_id": "tz-photo-edit-exp",
+    "storage_bucket": "tz-photo-edit-exp.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:847623067948:android:791adad1f5671779b63489",
+        "android_client_info": {
+          "package_name": "com.tzerone.tzphotoedit"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBiU9ZNXJ9l-5J-LyJLThOYmNJrA__vPZc"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

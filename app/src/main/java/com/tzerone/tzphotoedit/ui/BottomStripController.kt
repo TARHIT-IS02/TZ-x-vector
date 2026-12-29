@@ -872,26 +872,6 @@ class BottomStripController(
                                     optionExpandController.openTool("shape_edit_points", "Edit Points")
                                 }
                             }
-                            "shape_vector_fx" -> if (!isMulti && sel is ShapeLayer) {
-                                addStripAction(R.drawable.ic_warp, entry.label, toolKey = "shape_vector_fx") {
-                                    optionExpandController.openTool("shape_vector_fx", "Vector FX")
-                                }
-                            }
-                            "shape_vector_studio" -> if (!isMulti && sel is ShapeLayer) {
-                                addStripAction(R.drawable.ic_effects, entry.label, toolKey = "shape_vector_studio") {
-                                    optionExpandController.openTool("shape_vector_studio", "Vector Studio")
-                                }
-                            }
-                            "shape_vector_pro" -> if (!isMulti && sel is ShapeLayer) {
-                                addStripAction(R.drawable.ic_shape_builder, entry.label, toolKey = "shape_vector_pro") {
-                                    optionExpandController.openTool("shape_vector_pro", "Vector Pro")
-                                }
-                            }
-                            "shape_vector_lab" -> if (!isMulti && sel is ShapeLayer) {
-                                addStripAction(R.drawable.ic_grid, entry.label, toolKey = "shape_vector_lab") {
-                                    optionExpandController.openTool("shape_vector_lab", "Vector Lab")
-                                }
-                            }
                             "vector_path" -> if (!isMulti && sel is ShapeLayer) {
                                 addStripAction(R.drawable.ic_offset_path, entry.label, toolKey = "vector_path") {
                                     optionExpandController.openTool("vector_path", "Offset Path")
@@ -925,7 +905,7 @@ class BottomStripController(
                             }
                             "shape_split_grid" -> if (!isMulti && sel is ShapeLayer) addStripAction(R.drawable.ic_split_grid, entry.label, toolKey = "shape_split_grid") { optionExpandController.openTool("shape_split_grid", "Split Into Grid") }
                             "shape_logo_grid" -> if (anyVector || anyImgInSelection) addStripAction(R.drawable.ic_logo_grid, entry.label, toolKey = "shape_logo_grid") { optionExpandController.openTool("shape_logo_grid", "Logo Grid Lines") }
-                            "shape_builder" -> if (anyShape) {
+                            "shape_builder" -> if (isMulti && anyShape) {
                                 addStripAction(R.drawable.ic_shape_builder, entry.label, toolKey = "shape_builder") { optionExpandController.openTool("shape_builder", "Shape Builder") }
                             }
                             "shape_shaper" -> addStripAction(R.drawable.ic_shaper, entry.label, toolKey = "shape_shaper") { optionExpandController.openTool("shape_shaper", "Shaper") }

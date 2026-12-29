@@ -15,6 +15,7 @@ import android.widget.Toast
 import androidx.core.content.FileProvider
 import com.tzerone.tzphotoedit.R
 import com.tzerone.tzphotoedit.engine.RenderCacheManager
+import com.tzerone.tzphotoedit.expiry.ExpiryManager
 import com.tzerone.tzphotoedit.engine.SvgVectorCodec
 import com.tzerone.tzphotoedit.engine.adobe.PsdCodec
 import com.tzerone.tzphotoedit.model.AppSettingsStore
@@ -222,6 +223,10 @@ internal fun ExportAndSizeDialogs.showSaveAsFileDialogImpl(
         scrollableBody = true,
         footerActions = listOf(
             ThemeManager.PopupFooterAction("SHARE", ThemeManager.accentBlue(dark), alignLeft = true) { d ->
+                if (!ExpiryManager.guard(context)) {
+                    d.dismiss()
+                    return@PopupFooterAction
+                }
                 val fmt = formatDropdown.selectedId
                 val ab = artboards.getOrElse(selectedAbIndex) { project.activeArtboard() }
                 if (fmt == "svg") {
@@ -241,6 +246,9 @@ internal fun ExportAndSizeDialogs.showSaveAsFileDialogImpl(
                         val intentRes = runCatching {
                             val dir = File(appCtx.cacheDir, "exports").apply { mkdirs() }
                             val base = safeFilePart(project.name.ifBlank { ab.name }, "Design")
+                            if (!ExpiryManager.guardWithNotice(appCtx)) {
+                                error("App has expired. Please update to continue.")
+                            }
                             val f = File(dir, "${base}_${System.currentTimeMillis()}.$fmt")
                             f.writeBytes(encodeFileBytes(fmt, ab, appCtx))
                             val uri = FileProvider.getUriForFile(appCtx, "${appCtx.packageName}.fileprovider", f)
@@ -251,7 +259,7 @@ internal fun ExportAndSizeDialogs.showSaveAsFileDialogImpl(
                             }
                         }
                         Handler(Looper.getMainLooper()).post {
-                            if (!isUiAlive(context)) return@post
+                            if (!isUiAlive(context) || !ExpiryManager.guard(context)) return@post
                             intentRes.onSuccess { share ->
                                 context.startActivity(Intent.createChooser(share, "Share .${fmt.uppercase(Locale.US)}"))
                             }.onFailure { err ->
@@ -264,6 +272,10 @@ internal fun ExportAndSizeDialogs.showSaveAsFileDialogImpl(
                 }
             },
             ThemeManager.PopupFooterAction("SAVE", ThemeManager.accentBlue(dark)) { d ->
+                if (!ExpiryManager.guard(context)) {
+                    d.dismiss()
+                    return@PopupFooterAction
+                }
                 val fmt = formatDropdown.selectedId
                 val ab = artboards.getOrElse(selectedAbIndex) { project.activeArtboard() }
                 if (fmt == "svg") {

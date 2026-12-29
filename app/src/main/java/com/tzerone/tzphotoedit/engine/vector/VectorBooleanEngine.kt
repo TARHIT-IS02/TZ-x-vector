@@ -32,14 +32,8 @@ import kotlin.math.roundToInt
 enum class VectorBooleanOp(val label: String) {
     UNITE("Unite"),
     SUBTRACT("Subtract"),
-    MINUS_BACK("Minus Back"),
     INTERSECT("Intersect"),
-    EXCLUDE("Exclude"),
-    DIVIDE("Divide"),
-    TRIM("Trim"),
-    MERGE("Merge"),
-    CROP("Crop"),
-    OUTLINE("Outline")
+    EXCLUDE("Exclude")
 }
 
 enum class ShapeBuilderMode { MERGE, SUBTRACT, CUT }
@@ -304,86 +298,14 @@ object VectorBooleanEngine {
         if (ordered.size < 2) return null
 
         val paths = ordered.map { extractWorldVectorPath(context, it) }
-        val templateLayer = ordered.firstOrNull { it is ShapeLayer } ?: ordered.first()
-        val frontLayer = ordered.lastOrNull { it is ShapeLayer } ?: ordered.last()
-
-        // Multi-part Pathfinder operations (Divide & Trim)
-        if (op == VectorBooleanOp.DIVIDE || op == VectorBooleanOp.TRIM) {
-            val backPath = Path(paths.first())
-            val frontPath = Path(paths.last())
-            val createdList = ArrayList<CanvasLayer>()
-            val baseTs = System.currentTimeMillis()
-
-            val backMinusFront = Path(backPath).apply { op(frontPath, Path.Op.DIFFERENCE) }
-            if (hasNonEmptyArea(backMinusFront)) {
-                serializeWorldPathToShapeLayer(
-                    backMinusFront,
-                    templateLayer,
-                    "shp_pf_${baseTs}_${MediaImportHelper.nextSequenceId()}_a",
-                    if (op == VectorBooleanOp.DIVIDE) "Divided Part A" else "Trimmed Back"
-                )?.let { createdList.add(it) }
-            }
-
-            if (op == VectorBooleanOp.DIVIDE) {
-                val overlap = Path(backPath).apply { op(frontPath, Path.Op.INTERSECT) }
-                if (hasNonEmptyArea(overlap)) {
-                    serializeWorldPathToShapeLayer(
-                        overlap,
-                        frontLayer,
-                        "shp_pf_${baseTs}_${MediaImportHelper.nextSequenceId()}_m",
-                        "Divided Overlap"
-                    )?.let { createdList.add(it) }
-                }
-                val frontMinusBack = Path(frontPath).apply { op(backPath, Path.Op.DIFFERENCE) }
-                if (hasNonEmptyArea(frontMinusBack)) {
-                    serializeWorldPathToShapeLayer(
-                        frontMinusBack,
-                        frontLayer,
-                        "shp_pf_${baseTs}_${MediaImportHelper.nextSequenceId()}_b",
-                        "Divided Part B"
-                    )?.let { createdList.add(it) }
-                }
-            } else {
-                // Trim keeps the front layer silhouette intact above the trimmed back
-                if (hasNonEmptyArea(frontPath)) {
-                    serializeWorldPathToShapeLayer(
-                        frontPath,
-                        frontLayer,
-                        "shp_pf_${baseTs}_${MediaImportHelper.nextSequenceId()}_b",
-                        "Trimmed Front"
-                    )?.let { createdList.add(it) }
-                }
-            }
-
-            if (createdList.isEmpty()) return project to null
-            val insertIdx = project.layers.indexOfLast { it.id in selectedIds }.coerceAtLeast(0)
-            val remaining = ArrayList<CanvasLayer>(project.layers.size + createdList.size)
-            var inserted = false
-            for (i in project.layers.indices) {
-                val layer = project.layers[i]
-                if (layer.id in selectedIds && isBooleanSupported(layer)) {
-                    if (i == insertIdx && !inserted) {
-                        remaining.addAll(createdList)
-                        inserted = true
-                    }
-                } else {
-                    remaining.add(layer)
-                }
-            }
-            if (!inserted) remaining.addAll(createdList)
-            return project.copy(layers = remaining) to createdList.last().id
-        }
-
         val resultPath = Path(paths.first())
         for (i in 1 until paths.size) {
             val next = paths[i]
             val ok = when (op) {
-                VectorBooleanOp.UNITE, VectorBooleanOp.MERGE, VectorBooleanOp.OUTLINE -> resultPath.op(next, Path.Op.UNION)
+                VectorBooleanOp.UNITE -> resultPath.op(next, Path.Op.UNION)
                 VectorBooleanOp.SUBTRACT -> resultPath.op(next, Path.Op.DIFFERENCE)
-                VectorBooleanOp.MINUS_BACK -> resultPath.op(next, Path.Op.REVERSE_DIFFERENCE)
-                VectorBooleanOp.INTERSECT, VectorBooleanOp.CROP -> resultPath.op(next, Path.Op.INTERSECT)
+                VectorBooleanOp.INTERSECT -> resultPath.op(next, Path.Op.INTERSECT)
                 VectorBooleanOp.EXCLUDE -> resultPath.op(next, Path.Op.XOR)
-                VectorBooleanOp.DIVIDE, VectorBooleanOp.TRIM -> true
             }
             if (!ok) return null
         }
@@ -392,32 +314,16 @@ object VectorBooleanEngine {
             return project to null
         }
 
+        val templateLayer = ordered.firstOrNull { it is ShapeLayer } ?: ordered.first()
         val newId = "shp_bool_${System.currentTimeMillis()}_${MediaImportHelper.nextSequenceId()}"
         val labelName = when (op) {
             VectorBooleanOp.UNITE -> "Merged Shape"
             VectorBooleanOp.SUBTRACT -> "Subtracted Shape"
-            VectorBooleanOp.MINUS_BACK -> "Minus Back Shape"
             VectorBooleanOp.INTERSECT -> "Intersected Shape"
             VectorBooleanOp.EXCLUDE -> "Excluded Shape"
-            VectorBooleanOp.DIVIDE -> "Divided Shape"
-            VectorBooleanOp.TRIM -> "Trimmed Shape"
-            VectorBooleanOp.MERGE -> "Merged Pathfinder"
-            VectorBooleanOp.CROP -> "Cropped Shape"
-            VectorBooleanOp.OUTLINE -> "Outlined Path"
         }
-        val baseCreated = serializeWorldPathToShapeLayer(resultPath, templateLayer, newId, labelName)
+        val created = serializeWorldPathToShapeLayer(resultPath, templateLayer, newId, labelName)
             ?: return project to null
-        val created = when (op) {
-            VectorBooleanOp.OUTLINE -> baseCreated.copy(
-                fillType = FillType.NONE,
-                colorEnabled = false,
-                stroke = baseCreated.stroke.copy(enabled = true, width = if (baseCreated.stroke.width > 0f) baseCreated.stroke.width else 3f)
-            )
-            VectorBooleanOp.CROP -> baseCreated.copy(
-                stroke = baseCreated.stroke.copy(enabled = false)
-            )
-            else -> baseCreated
-        }
 
         val insertIdx = project.layers.indexOfLast { it.id in selectedIds }.coerceAtLeast(0)
         val remaining = ArrayList<CanvasLayer>(project.layers.size)

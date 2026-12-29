@@ -9,5 +9,7 @@
 -keep class org.tensorflow.lite.** { *; }
 -dontwarn org.tensorflow.lite.**
 
+-keep class com.tzerone.tzphotoedit.expiry.** { *; }
+
 # MapLibre Earcut4j polygon triangulator (3D text & shape caps)
 -keep class org.maplibre.earcut4j.** { *; }

@@ -31,7 +31,7 @@ object ToolsModifierStore {
     private const val KEY_HUD_SLOTS_LEGACY_V1 = "main_tools_hud_slots_v1"
     private const val KEY_HUD_SLOTS = "main_tools_hud_slots_v2"
     private const val KEY_PART_A_SCHEMA_REV = "part_a_schema_rev"
-    private const val CURRENT_PART_A_SCHEMA_REV = 28
+    private const val CURRENT_PART_A_SCHEMA_REV = 23
     private const val FORMAT_VERSION = 1
 
     val LOCKED_TEXT_SELECTED_IDS: List<String> = emptyList()
@@ -233,12 +233,7 @@ object ToolsModifierStore {
             ToolEntry("3d_rotate", "3d rotate"),
             ToolEntry("img_3d", "3d shape"),
             ToolEntry("img_3d_shadow", "3d shadow"),
-            ToolEntry("to_image", "to image"),
-            // VectorCraft vector tools
-            ToolEntry("shape_vector_fx", "vector fx"),
-            ToolEntry("shape_vector_studio", "vector studio"),
-            ToolEntry("shape_vector_pro", "vector pro"),
-            ToolEntry("shape_vector_lab", "vector lab")
+            ToolEntry("to_image", "to image")
         )
         ToolArea.BACKGROUND -> listOf(
             // Core canvas actions

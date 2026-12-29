@@ -129,20 +129,10 @@ internal fun ToolPanelHost.populateVectorBooleanAndArtboardTool(
 
                 addBoolCard(R.drawable.ic_boolean_unite, "Unite") { runOp(VectorBooleanOp.UNITE) }
                 addBoolCard(R.drawable.ic_boolean_subtract, "Subtract") { runOp(VectorBooleanOp.SUBTRACT) }
-                addBoolCard(R.drawable.ic_boolean_subtract, "Minus Back") { runOp(VectorBooleanOp.MINUS_BACK) }
                 addBoolCard(R.drawable.ic_boolean_intersect, "Intersect") { runOp(VectorBooleanOp.INTERSECT) }
                 addBoolCard(R.drawable.ic_boolean_exclude, "Exclude") { runOp(VectorBooleanOp.EXCLUDE) }
-                addBoolCard(R.drawable.ic_split_grid, "Divide") { runOp(VectorBooleanOp.DIVIDE) }
-                addBoolCard(R.drawable.ic_cut_scissors, "Trim") { runOp(VectorBooleanOp.TRIM) }
-                addBoolCard(R.drawable.ic_merge_layers, "Merge") { runOp(VectorBooleanOp.MERGE) }
-                addBoolCard(R.drawable.ic_crop_tool, "Crop") { runOp(VectorBooleanOp.CROP) }
-                addBoolCard(R.drawable.ic_stroke, "Outline") { runOp(VectorBooleanOp.OUTLINE) }
 
-                val hs = HorizontalScrollView(context).apply {
-                    isHorizontalScrollBarEnabled = false
-                }
-                hs.addView(row)
-                left.addView(hs)
+                left.addView(row)
             }
             return true
         }

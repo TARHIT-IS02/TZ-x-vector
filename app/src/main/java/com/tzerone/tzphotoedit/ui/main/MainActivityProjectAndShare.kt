@@ -12,6 +12,7 @@ import androidx.core.view.updateLayoutParams
 import com.tzerone.tzphotoedit.engine.MultiSelectAndArtboardMath
 import com.tzerone.tzphotoedit.engine.TzPhotoEditRenderer
 import com.tzerone.tzphotoedit.engine.RenderCacheManager
+import com.tzerone.tzphotoedit.expiry.ExpiryManager
 import com.tzerone.tzphotoedit.engine.TextToShapeConverter
 import com.tzerone.tzphotoedit.model.AppSettingsStore
 import com.tzerone.tzphotoedit.model.AppStorageManager
@@ -234,6 +235,7 @@ internal fun MainActivity.getSelectedLayerImpl(): CanvasLayer? {
 }
 
 internal fun MainActivity.mutateProjectImpl(pushToHistory: Boolean, transform: (ProjectState) -> ProjectState) {
+    if (!ExpiryManager.guard(this)) return
     if (pushToHistory) {
         history.push(project)
     }
@@ -249,6 +251,7 @@ internal fun MainActivity.applyLoadedProjectImpl(
         pushHistory: Boolean,
         resetToTextTab: Boolean = false
     ) {
+    if (!ExpiryManager.guard(this)) return
     if (pushHistory) {
         history.push(project)
     }
@@ -290,6 +293,7 @@ internal fun MainActivity.applyLoadedProjectImpl(
 }
 
 internal fun MainActivity.applyProjectLiveImpl(updated: ProjectState) {
+    if (ExpiryManager.isExpired()) return
     project = updated
     binding.canvasStage.project = project
     if (isLayersDrawerInitialized && layersDrawerController.isDrawerOpen()) {
@@ -622,6 +626,7 @@ internal fun MainActivity.extractSharedImageUrisImpl(intent: Intent): List<Uri> 
 
 internal fun MainActivity.handleIncomingShareIntentImpl(intent: Intent?) {
     if (intent == null || !isIncomingShareIntent(intent)) return
+    if (!ExpiryManager.guard(this)) return
     val uris = extractSharedImageUris(intent)
     if (uris.isEmpty()) {
         Toast.makeText(this, "No image received from share", Toast.LENGTH_SHORT).show()
@@ -645,6 +650,7 @@ internal fun MainActivity.handleIncomingShareIntentImpl(intent: Intent?) {
 }
 
 internal fun MainActivity.importSharedImagesAsArtboardsImpl(uris: List<Uri>) {
+    if (!ExpiryManager.guard(this)) return
     val appCtx = applicationContext
     RenderCacheManager.ioExecutor.execute {
         try {
@@ -656,7 +662,7 @@ internal fun MainActivity.importSharedImagesAsArtboardsImpl(uris: List<Uri>) {
                 entries.add(Triple(localPath, dims, title))
             }
             mainHandler.post {
-                if (isDestroyed || isFinishing) return@post
+                if (isDestroyed || isFinishing || !ExpiryManager.guard(this)) return@post
                 if (entries.isEmpty()) {
                     Toast.makeText(this, "Failed to import shared image as artboard", Toast.LENGTH_SHORT).show()
                     return@post

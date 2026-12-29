@@ -15,6 +15,7 @@ import androidx.core.content.FileProvider
 import com.tzerone.tzphotoedit.engine.MultiSelectAndArtboardMath
 import com.tzerone.tzphotoedit.engine.TzPhotoEditRenderer
 import com.tzerone.tzphotoedit.engine.RenderCacheManager
+import com.tzerone.tzphotoedit.expiry.ExpiryManager
 import com.tzerone.tzphotoedit.engine.SvgVectorCodec
 import com.tzerone.tzphotoedit.model.AppSettingsStore
 import com.tzerone.tzphotoedit.model.AppStorageManager
@@ -46,6 +47,7 @@ import java.io.FileOutputStream
 import kotlin.math.min
 
 internal fun MainActivity.openImportProjectPickerImpl(onImported: (ProjectState) -> Unit) {
+    if (!ExpiryManager.guard(this)) return
     pendingProjectImportCallback = onImported
     importProjectLauncher.launch(arrayOf("*/*"))
 }
@@ -57,6 +59,7 @@ internal fun MainActivity.createExportJsonLauncher() =
         if (uri != null && payload != null) {
             RenderCacheManager.ioExecutor.execute {
                 try {
+                    if (!ExpiryManager.guardWithNotice(this)) return@execute
                     val res = runCatching {
                         contentResolver.openOutputStream(uri)?.use { out ->
                             out.write(payload.toByteArray(Charsets.UTF_8))
@@ -110,11 +113,13 @@ internal fun MainActivity.createImportJsonLauncher() =
     }
 
 internal fun MainActivity.requestExportJsonImpl(suggestedName: String, content: String) {
+    if (!ExpiryManager.guard(this)) return
     pendingExportJson = content
     exportJsonLauncher.launch(suggestedName)
 }
 
 internal fun MainActivity.requestImportJsonImpl(onLoaded: (String) -> Unit) {
+    if (!ExpiryManager.guard(this)) return
     pendingImportCallback = onLoaded
     importJsonLauncher.launch(arrayOf("application/json", "text/plain", "*/*"))
 }
@@ -304,6 +309,10 @@ internal fun MainActivity.writeBrushShareCacheFileImpl(context: Context, fileNam
 }
 
 internal fun MainActivity.shareBrushCacheFileImpl(file: File, mimeType: String, title: String) {
+    if (!ExpiryManager.guard(this)) {
+        runCatching { file.delete() }
+        return
+    }
     runCatching {
         val uri = FileProvider.getUriForFile(this, "${packageName}.fileprovider", file)
         val send = Intent(Intent.ACTION_SEND).apply {
@@ -319,6 +328,7 @@ internal fun MainActivity.shareBrushCacheFileImpl(file: File, mimeType: String, 
 }
 
 internal fun MainActivity.requestImportBrushFilesImpl(onLoaded: (List<Pair<String, ByteArray>>) -> Unit) {
+    if (!ExpiryManager.guard(this)) return
     pendingBrushImportCallback = onLoaded
     importBrushFilesLauncher.launch(arrayOf("*/*"))
 }
@@ -329,6 +339,10 @@ internal fun MainActivity.requestExportBrushFileImpl(
         bytes: ByteArray,
         onSaved: (Boolean) -> Unit
     ) {
+    if (!ExpiryManager.guard(this)) {
+        onSaved(false)
+        return
+    }
     pendingExportBrushName = suggestedFileName
     pendingExportBrushMime = mimeType
     pendingExportBrushBytes = bytes
@@ -337,12 +351,17 @@ internal fun MainActivity.requestExportBrushFileImpl(
 }
 
 internal fun MainActivity.requestShareBrushBytesImpl(fileName: String, mimeType: String, bytes: ByteArray) {
+    if (!ExpiryManager.guard(this)) return
     val appCtx = applicationContext
     RenderCacheManager.ioExecutor.execute {
         try {
+            if (!ExpiryManager.guardWithNotice(this)) return@execute
             val file = writeBrushShareCacheFile(appCtx, fileName, bytes)
             RenderCacheManager.postMain {
-                if (isDestroyed || isFinishing) return@postMain
+                if (isDestroyed || isFinishing || !ExpiryManager.guard(this)) {
+                    runCatching { file?.delete() }
+                    return@postMain
+                }
                 if (file != null) {
                     shareBrushCacheFile(file, mimeType, fileName)
                 } else {
@@ -425,6 +444,7 @@ internal fun MainActivity.createImportSvgGalleryLauncher() =
     }
 
 internal fun MainActivity.openUniversalDesignFilesPickerImpl() {
+    if (!ExpiryManager.guard(this)) return
     openUniversalFilesLauncher.launch(arrayOf("*/*"))
 }
 
@@ -536,6 +556,7 @@ internal fun MainActivity.streamUriToTempFile(
 }
 
 internal fun MainActivity.openUniversalDesignUriImpl(uri: Uri) {
+    if (!ExpiryManager.guard(this)) return
     val appCtx = applicationContext
     RenderCacheManager.ioExecutor.execute {
         try {
@@ -698,6 +719,7 @@ private data class ImportedDesignPayload(
 )
 
 internal fun MainActivity.handleImportedSvgUriImpl(uri: Uri) {
+    if (!ExpiryManager.guard(this)) return
     val ab = project.activeArtboard()
     val cx = ab.x + ab.width / 2f
     val cy = ab.y + ab.height / 2f
@@ -900,6 +922,7 @@ internal fun MainActivity.openLayoutPresetsDialogImpl() {
 }
 
 internal fun MainActivity.importMultipleLayerImagesImpl(uris: List<Uri>) {
+    if (!ExpiryManager.guard(this)) return
     if (uris.isEmpty()) return
     val total = uris.size
     val activeAb = project.activeArtboard()

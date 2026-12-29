@@ -4,6 +4,7 @@ import java.util.Properties
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
+    id("com.google.gms.google-services")
 }
 
 val keystorePropsFile = listOf(
@@ -118,6 +119,9 @@ kotlin {
 }
 
 dependencies {
+    implementation(platform("com.google.firebase:firebase-bom:35.3.0"))
+    implementation("com.google.firebase:firebase-firestore")
+    implementation("androidx.lifecycle:lifecycle-process:2.8.7")
     implementation("com.google.android.filament:filamat-android:1.75.1")
     implementation("com.google.ai.edge.litert:litert:1.4.2")
     implementation("androidx.core:core-ktx:1.15.0")

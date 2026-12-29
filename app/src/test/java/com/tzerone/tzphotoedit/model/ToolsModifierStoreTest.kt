@@ -64,8 +64,7 @@ class ToolsModifierStoreTest {
                 "blur", "shadow", "Realistic Shadow", "inner shadow", "emboss", "reflection",
                 "shining", "glow", "relight", "rim light", "blend",
                 "mask", "perspective", "3d rotate", "3d shape", "3d shadow",
-                "to image",
-                "vector fx", "vector studio", "vector pro", "vector lab"
+                "to image"
             ),
             ToolsModifierStore.defaultToolsFor(ToolArea.SHAPES_SELECTED).map { it.label }
         )
